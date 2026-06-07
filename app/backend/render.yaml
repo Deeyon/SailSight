@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: sailgp-race-intelligence-api
+    runtime: python
+    rootDir: app/backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: GOOGLE_AI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        value: "*"
