@@ -79,10 +79,17 @@ def explain_team(race_label: str, team: str, timestamp_idx: int = -1) -> dict:
 
     row = team_row.iloc[0]
     team_idx = team_row.index[0]
-    x_vec = X.loc[team_idx].values.reshape(1, -1)
-    x_scaled = scaler.transform(x_vec)
-
-    prob = float(model.predict_proba(x_scaled)[0, 1])
+    
+    # Get normalized probabilities for all boats (to match predict_race)
+    X_scaled = scaler.transform(X)
+    all_probs = model.predict_proba(X_scaled)[:, 1]
+    
+    total = all_probs.sum()
+    if total > 0:
+        all_probs = all_probs / total
+    
+    # Get the normalized probability for this team
+    prob = float(all_probs[team_idx])
 
     contributions = []
     for feat in ALL_FEATURES:

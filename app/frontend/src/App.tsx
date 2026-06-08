@@ -18,6 +18,8 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [explLoading, setExplLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lastLoadedTeam, setLastLoadedTeam] = useState<string | null>(null);
+  const [lastLoadTime, setLastLoadTime] = useState<number>(0);
 
   const loadData = useCallback(async (r: string, idx: number) => {
     setLoading(true);
@@ -29,7 +31,6 @@ function App() {
       ]);
       setRaceState(state);
       setProbabilities(preds.probabilities);
-      setTimestampIdx(state.timestamp_idx);
 
       const topTeam = preds.probabilities[0]?.team;
       if (topTeam) {
@@ -57,10 +58,41 @@ function App() {
   }, [race]);
 
   useEffect(() => {
-    if (selectedTeam) {
-      loadExplanation(selectedTeam, race, timestampIdx);
+    // Set initial timestamp when race state is loaded for the first time
+    if (raceState && timestampIdx === -1) {
+      setTimestampIdx(raceState.timestamp_idx);
     }
-  }, [selectedTeam, race, timestampIdx, loadExplanation]);
+  }, [raceState]);
+
+  useEffect(() => {
+    if (!selectedTeam) {
+      setExplanation(null);
+      return;
+    }
+
+    const isTeamChanged = selectedTeam !== lastLoadedTeam;
+    
+    // Load immediately if team changed
+    if (isTeamChanged) {
+      loadExplanation(selectedTeam, race, timestampIdx);
+      setLastLoadedTeam(selectedTeam);
+      setLastLoadTime(Date.now());
+      return;
+    }
+
+    // For same team, set up throttled updates
+    const THROTTLE_MS = 5715; // 5.715 seconds
+    const now = Date.now();
+    const timeSinceLastLoad = now - lastLoadTime;
+    const delayUntilNextLoad = Math.max(0, THROTTLE_MS - timeSinceLastLoad);
+
+    const timer = setTimeout(() => {
+      loadExplanation(selectedTeam, race, timestampIdx);
+      setLastLoadTime(Date.now());
+    }, delayUntilNextLoad);
+
+    return () => clearTimeout(timer);
+  }, [selectedTeam, race, timestampIdx, lastLoadedTeam, lastLoadTime, loadExplanation]);
 
   useEffect(() => {
     if (!playing || !raceState) return;
@@ -74,7 +106,7 @@ function App() {
         loadData(race, next);
         return next;
       });
-    }, 500);
+    }, 1000);
     return () => clearInterval(interval);
   }, [playing, race, raceState, loadData]);
 
@@ -170,9 +202,9 @@ function App() {
 
         {/* Right panel */}
         <div style={{ display: 'grid', gridTemplateRows: '1fr 1fr', overflow: 'hidden' }}>
-          <div style={{ borderBottom: '1px solid #1e3a5f', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ borderBottom: '1px solid #1e3a5f', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             <div style={panelHeader}>Win Probability</div>
-            <div style={{ flex: 1, padding: '8px 0' }}>
+            <div style={{ flex: 1, padding: '8px 0', overflow: 'auto' }}>
               {probabilities.length > 0 && (
                 <WinProbabilityChart
                   probabilities={probabilities}

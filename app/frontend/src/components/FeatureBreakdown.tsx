@@ -6,9 +6,6 @@ interface Props {
 }
 
 export default function FeatureBreakdown({ explanation, loading }: Props) {
-  if (loading) {
-    return <div style={{ padding: 20, color: '#6b8299' }}>Loading analysis...</div>;
-  }
   if (!explanation) {
     return <div style={{ padding: 20, color: '#6b8299' }}>Select a team to see feature breakdown</div>;
   }
@@ -16,10 +13,30 @@ export default function FeatureBreakdown({ explanation, loading }: Props) {
   const maxContrib = Math.max(...explanation.contributions.map(c => Math.abs(c.contribution)), 0.001);
 
   return (
-    <div style={{ padding: '12px 16px', overflow: 'auto', height: '100%' }}>
-      <h3 style={{ fontSize: 13, color: '#00d4ff', marginBottom: 8, fontFamily: 'monospace' }}>
-        {explanation.explanation.summary}
-      </h3>
+    <div style={{ padding: '12px 16px', overflow: 'auto', height: '100%', position: 'relative' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+        <h3 style={{ fontSize: 13, color: '#00d4ff', marginBottom: 0, fontFamily: 'monospace' }}>
+          {explanation.explanation.summary}
+        </h3>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {loading && (
+            <div style={{
+              width: 16,
+              height: 16,
+              border: '2px solid rgba(0, 212, 255, 0.2)',
+              borderTop: '2px solid #00d4ff',
+              borderRadius: '50%',
+              animation: 'spin 1s linear infinite',
+            }} />
+          )}
+          <span style={{ fontSize: 10, color: '#6b8299', textTransform: 'uppercase', letterSpacing: 0.5 }}>Updates every 5s</span>
+        </div>
+      </div>
+      <style>{`
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+      `}</style>
 
       {explanation.dirty_air.score > 0.1 && (
         <div style={{
