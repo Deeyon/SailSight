@@ -15,7 +15,7 @@ interface Props {
 export default function Chatbot({ race, team, timestampIdx }: Props) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'assistant', text: 'Ask me about win probabilities, dirty air, or why a team is losing.' },
+    { role: 'assistant', text: 'Ask me about anything about win probabilities, dirty air, or why a team is winning or losing.' },
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);

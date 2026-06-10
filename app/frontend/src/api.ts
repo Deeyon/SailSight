@@ -1,7 +1,7 @@
 // In dev, use Vite proxy (same origin). In prod, set VITE_API_URL to your deployed backend.
 const API_BASE = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? '' : 'http://localhost:8000');
 
-async function post<T>(path: string, body: object): Promise<T> {
+async function post<T>(path: string, body: object, init?: RequestInit): Promise<T> {
   const url = `${API_BASE}${path}`;
   console.log(`[API] ${path}`, { url, body });
   
@@ -10,6 +10,7 @@ async function post<T>(path: string, body: object): Promise<T> {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
+      ...init,
     });
     
     console.log(`[API] ${path} response:`, { status: res.status, ok: res.ok });
@@ -81,8 +82,8 @@ export const api = {
   predict: (race: string, timestamp_idx: number) =>
     post<{ probabilities: WinProb[]; timestamp: string }>('/predict', { race, timestamp_idx }),
 
-  explain: (race: string, team: string, timestamp_idx: number) =>
-    post<Explanation>('/explain', { race, team, timestamp_idx }),
+  explain: (race: string, team: string, timestamp_idx: number, init?: RequestInit) =>
+    post<Explanation>('/explain', { race, team, timestamp_idx }, init),
 
   chat: (message: string, race: string, team?: string, timestamp_idx?: number) =>
     post<{ response: string; source: string }>('/chat', { message, race, team, timestamp_idx }),

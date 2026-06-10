@@ -1,5 +1,6 @@
 import { useRef, useEffect, useCallback } from 'react';
 import type { RaceState, WinProb } from '../api';
+import racemapBg from '../assets/racemap-bg.png';
 
 const TEAM_COLORS: Record<string, string> = {
   AUS: '#FFD700', GBR: '#E4002B', USA: '#3B5998', ESP: '#FF6600',
@@ -36,23 +37,12 @@ export default function RaceMap({ raceState, probabilities, selectedTeam, onSele
     const rect = canvas.getBoundingClientRect();
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const w = rect.width;
     const h = rect.height;
     const pad = 40;
 
-    ctx.fillStyle = '#0a1628';
-    ctx.fillRect(0, 0, w, h);
-
-    // Grid
-    ctx.strokeStyle = '#1e3a5f33';
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 20; i++) {
-      const x = (w / 20) * i;
-      const y = (h / 20) * i;
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-    }
+    ctx.clearRect(0, 0, w, h);
 
     const allLats = raceState.boats.map(b => b.lat);
     const allLngs = raceState.boats.map(b => b.lng);
@@ -66,32 +56,34 @@ export default function RaceMap({ raceState, probabilities, selectedTeam, onSele
       maxLng: Math.max(...allLngs) + 0.001,
     };
 
-    // Boundary
-    if (raceState.course.boundary.length > 2) {
-      ctx.strokeStyle = '#1e3a5f';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      raceState.course.boundary.forEach((pt, i) => {
-        const { x, y } = project(pt.lat, pt.lng, bounds, w, h, pad);
-        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      });
-      ctx.closePath();
-      ctx.stroke();
-      ctx.setLineDash([]);
+    // Subtle water tint on the canvas; the real background comes from the wrapper div.
+    const wash = ctx.createLinearGradient(0, 0, 0, h);
+    wash.addColorStop(0, 'rgba(7, 27, 45, 0.20)');
+    wash.addColorStop(1, 'rgba(5, 18, 32, 0.32)');
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, 0, w, h);
+
+    // Grid
+    ctx.strokeStyle = '#1e3a5f33';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 20; i++) {
+      const x = (w / 20) * i;
+      const y = (h / 20) * i;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
     }
 
     // Course marks
     raceState.course.marks.forEach(mark => {
       const { x, y } = project(mark.lat, mark.lng, bounds, w, h, pad);
-      ctx.fillStyle = '#00d4ff44';
-      ctx.strokeStyle = '#00d4ff';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(x, y, 6, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#00d4ff';
+      ctx.fillStyle = '#ffffff';
       ctx.font = '9px monospace';
       ctx.fillText(mark.name, x + 8, y + 3);
     });
@@ -101,13 +93,13 @@ export default function RaceMap({ raceState, probabilities, selectedTeam, onSele
     const arrowX = w - 60;
     const arrowY = 50;
     const rad = ((windDir + 180) * Math.PI) / 180;
-    ctx.strokeStyle = '#6b8299';
+    ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(arrowX, arrowY);
     ctx.lineTo(arrowX + Math.sin(rad) * 30, arrowY - Math.cos(rad) * 30);
     ctx.stroke();
-    ctx.fillStyle = '#6b8299';
+    ctx.fillStyle = '#ffffff';
     ctx.font = '10px monospace';
     ctx.fillText(`WIND ${windDir.toFixed(0)}°`, arrowX - 20, arrowY + 20);
     ctx.fillText(`${raceState.wind.speed?.toFixed?.(0) || '—'} km/h`, arrowX - 10, arrowY + 32);
@@ -122,7 +114,7 @@ export default function RaceMap({ raceState, probabilities, selectedTeam, onSele
       // Trail
       if (boat.trail.length > 1) {
         ctx.strokeStyle = color + '44';
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 4.5;
         ctx.beginPath();
         boat.trail.forEach((pt, i) => {
           const { x, y } = project(pt.lat, pt.lng, bounds, w, h, pad);
@@ -198,7 +190,8 @@ export default function RaceMap({ raceState, probabilities, selectedTeam, onSele
 
     for (const boat of raceState.boats) {
       const { x, y } = project(boat.lat, boat.lng, bounds, rect.width, rect.height, pad);
-      if (Math.hypot(mx - x, my - y) < 12) {
+      const labelHit = mx >= x + 8 && mx <= x + 54 && my >= y - 16 && my <= y + 2;
+      if (Math.hypot(mx - x, my - y) < 16 || labelHit) {
         onSelectTeam(boat.team);
         return;
       }
@@ -206,10 +199,33 @@ export default function RaceMap({ raceState, probabilities, selectedTeam, onSele
   };
 
   return (
-    <canvas
-      ref={canvasRef}
-      onClick={handleClick}
-      style={{ width: '100%', height: '100%', cursor: 'crosshair', display: 'block' }}
-    />
+    <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          backgroundImage: `linear-gradient(rgba(4, 16, 30, 0.30), rgba(4, 16, 30, 0.30)), url(${racemapBg})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+          filter: 'saturate(1.05) contrast(1.02)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: 'radial-gradient(circle at 20% 15%, rgba(138, 231, 255, 0.18), transparent 36%), radial-gradient(circle at 75% 30%, rgba(255, 255, 255, 0.08), transparent 30%), linear-gradient(180deg, rgba(1, 10, 18, 0.12), rgba(1, 10, 18, 0.28))',
+          pointerEvents: 'none',
+        }}
+      />
+      <canvas
+        ref={canvasRef}
+        onClick={handleClick}
+        style={{ width: '100%', height: '100%', cursor: 'crosshair', display: 'block', position: 'relative', zIndex: 1, background: 'transparent' }}
+      />
+    </div>
   );
 }
