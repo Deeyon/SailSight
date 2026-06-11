@@ -30,3 +30,71 @@ body {
 #root {
   height: 100vh;
 }
+
+.race-select option {
+  color: #111827;
+  background: #ffffff;
+}
+
+.chat-message p {
+  margin: 0 0 8px;
+}
+
+.chat-message p:last-child {
+  margin-bottom: 0;
+}
+
+.chat-message ul,
+.chat-message ol {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+
+.chat-message li {
+  margin-bottom: 4px;
+}
+
+.chat-message strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.chat-message em {
+  color: #c8d6e5;
+}
+
+.chat-message code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 6px;
+  border-radius: 3px;
+  color: #00d4ff;
+}
+
+.chat-message pre {
+  margin: 8px 0;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 4px;
+  overflow-x: auto;
+}
+
+.chat-message pre code {
+  background: none;
+  padding: 0;
+  color: #f0f4f8;
+}
+
+.chat-message h1,
+.chat-message h2,
+.chat-message h3 {
+  color: #00d4ff;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.chat-message a {
+  color: #00d4ff;
+}

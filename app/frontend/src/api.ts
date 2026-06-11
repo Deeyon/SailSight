@@ -1,4 +1,3 @@
-// In dev, use Vite proxy (same origin). In prod, set VITE_API_URL to your deployed backend.
 const API_BASE = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? '' : 'http://localhost:8000');
 
 async function post<T>(path: string, body: object, init?: RequestInit): Promise<T> {

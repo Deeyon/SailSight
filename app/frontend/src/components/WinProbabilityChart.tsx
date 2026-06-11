@@ -7,6 +7,22 @@ const TEAM_COLORS: Record<string, string> = {
   DEN: '#C8102E', CAN: '#FF0000', SUI: '#DA291C', SWE: '#006AA7',
 };
 
+const RANK_COLORS: Record<number, string> = {
+  1: '#FFD700',
+  2: '#C0C0C0',
+  3: '#CD7F32',
+};
+
+function ordinal(n: number): string {
+  const mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+  const mod10 = n % 10;
+  if (mod10 === 1) return `${n}st`;
+  if (mod10 === 2) return `${n}nd`;
+  if (mod10 === 3) return `${n}rd`;
+  return `${n}th`;
+}
+
 interface Props {
   probabilities: WinProb[];
   selectedTeam: string | null;
@@ -27,10 +43,12 @@ export default function WinProbabilityChart({ probabilities, selectedTeam, onSel
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ flex: 1, overflowY: 'auto', paddingRight: 8 }}>
-        {probabilities.map(p => {
+        {probabilities.map((p, index) => {
           const prob = +(p.win_probability * 100).toFixed(1);
           const isHovered = hoveredTeam === p.team;
-          
+          const rank = index + 1;
+          const rankColor = RANK_COLORS[rank] ?? '#6b8299';
+
           return (
             <div
               key={p.team}
@@ -49,6 +67,20 @@ export default function WinProbabilityChart({ probabilities, selectedTeam, onSel
                 transition: 'background-color 0.2s ease',
               }}
             >
+              {/* Rank badge */}
+              <div style={{ width: 32, minWidth: 32, textAlign: 'center' }}>
+                <span
+                  style={{
+                    color: rankColor,
+                    fontWeight: 700,
+                    fontSize: 11,
+                    fontFamily: 'monospace',
+                  }}
+                >
+                  {ordinal(rank)}
+                </span>
+              </div>
+
               {/* Team label */}
               <div style={{ width: 40, minWidth: 40 }}>
                 <span

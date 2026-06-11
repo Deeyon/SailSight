@@ -1,5 +1,5 @@
 """
-SailGP Race Intelligence — ML Training Pipeline
+SailGP Race Intelligence - ML Training Pipeline
 Colab-compatible: run `python train.py` from model_training/
 Outputs: output/model.pkl
 """

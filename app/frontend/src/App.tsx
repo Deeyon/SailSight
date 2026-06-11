@@ -5,6 +5,7 @@ import FeatureBreakdown from './components/FeatureBreakdown';
 import Chatbot from './components/Chatbot';
 import { api, type RaceState, type WinProb, type Explanation } from './api';
 import './theme.css';
+import sailsightLogo from './assets/sailsightlogo.png';
 
 type PlaybackFrame = {
   raceState: RaceState;
@@ -278,15 +279,32 @@ function App() {
         padding: '0 20px', background: '#0d1f3c', borderBottom: '1px solid #1e3a5f',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <img
+            src={sailsightLogo}
+            alt="SailSight Logo"
+            style={{
+              width: 32,
+              height: 32,
+              objectFit: 'contain',
+            }}
+          />
+
           <div style={{ width: 3, height: 24, background: '#e4002b' }} />
-          <span style={{ fontWeight: 700, fontSize: 15, letterSpacing: 1 }}>SailGP</span>
-          <span style={{ color: '#6b8299', fontSize: 13 }}>Race Intelligence Platform</span>
+
+          <span
+            style={{
+              fontWeight: 700,
+              fontSize: 15,
+              letterSpacing: 1,
+            }}
+          >
+            SailSight
+          </span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ fontFamily: 'monospace', fontSize: 12, color: '#00d4ff' }}>{formatRaceLabel(race)}</span>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#6b8299', fontSize: 11, fontFamily: 'monospace' }}>
-            Race
-            <select value={race} onChange={handleRaceChange} style={selectStyle} aria-label="Select race">
+            Current Race:
+            <select value={race} onChange={handleRaceChange} style={selectStyle} className="race-select" aria-label="Select race">
               {(raceState?.available_races ?? ['Race_1', 'Race_2', 'Race_3']).map((raceName) => (
                 <option key={raceName} value={raceName}>
                   {formatRaceLabel(raceName)}
@@ -430,10 +448,10 @@ const transportButtonStyle: React.CSSProperties = {
 };
 
 const selectStyle: React.CSSProperties = {
-  background: 'rgba(255, 255, 255, 0.03)',
+  background: '#ffffff',
   border: '1px solid #1e3a5f',
   borderRadius: 4,
-  color: '#f0f4f8',
+  color: '#111827',
   fontSize: 12,
   fontFamily: 'monospace',
   padding: '6px 10px',

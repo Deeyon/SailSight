@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { api } from '../api';
 
 interface Message {
@@ -88,8 +89,16 @@ export default function Chatbot({ race, team, timestampIdx }: Props) {
                 background: m.role === 'user' ? '#1e3a5f' : '#0d1f3c',
                 color: '#f0f4f8', alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
                 whiteSpace: 'pre-wrap',
-              }}>
-                {m.text}
+                wordBreak: 'break-word',
+                overflowWrap: 'anywhere',
+              }}
+                className="chat-message"
+              >
+                {m.role === 'assistant' ? (
+                  <ReactMarkdown>{m.text}</ReactMarkdown>
+                ) : (
+                  m.text
+                )}
               </div>
             ))}
             {loading && <div style={{ color: '#6b8299', fontSize: 12 }}>Analyzing...</div>}
