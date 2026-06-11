@@ -84,6 +84,8 @@ Link
 
 ## Data
 
+**Source:** SailGP Data Challenge / Hackathon 2026
+
 Dataset: `/data/Bermuda/` - 8 races, 1 Hz telemetry, marks, XML course definitions.
 
 The app reads `data_dictionary.md` for column interpretation and builds feature mappings dynamically.
@@ -120,3 +122,5 @@ app/frontend/
 ## License
 
 Built for SailGP Data Challenge / Hackathon 2026.
+
+Data © SailGP. Used under the terms of the competition.
