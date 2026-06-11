@@ -4,13 +4,6 @@ ML-powered analytics, visualization, and chatbot system for SailGP racing data. 
 
 > **Future work:** We intend to integrate SailGP's existing VR visualization system for immersive 3D race replay.
 
-## Live Demo
-
-| Component | URL |
-|-----------|-----|
-| Frontend | Deploy to Netlify/Vercel (see below) |
-| Backend API | Deploy to Render/Railway (see below) |
-
 ## Architecture
 
 ```
@@ -52,24 +45,6 @@ npm run dev
 # Open http://localhost:5173
 ```
 
-## API Endpoints
-
-| Method | Path | Description |
-|--------|------|-------------|
-| POST | `/predict` | Win probability per team |
-| POST | `/explain` | SHAP-style feature breakdown for a team |
-| POST | `/race_state` | Boat positions, course, wind for visualization |
-| POST | `/chat` | Google AI Studio chatbot (with local fallback) |
-| GET | `/health` | Health check + model status |
-
-### Example
-
-```bash
-curl -X POST http://localhost:8000/predict \
-  -H "Content-Type: application/json" \
-  -d '{"race": "Race_1", "timestamp_idx": -1}'
-```
-
 ## ML Model
 
 - **Algorithm:** XGBoost with probability calibration
@@ -103,35 +78,9 @@ This affects speed prediction, win probability, and is visualized as a red overl
 - **Change Race** — switch between Race_1 … Race_8
 - **Playback** — scrub timeline or auto-play race replay
 
-## Deployment
+## Video Demo
 
-### Frontend (Netlify)
-
-1. Connect repo, set base directory to `app/frontend`
-2. Build command: `npm run build`
-3. Publish directory: `dist`
-4. Environment variable: `VITE_API_URL=https://your-backend.onrender.com`
-
-### Backend (Render)
-
-1. Create Web Service, root directory: `app/backend`
-2. Build: `pip install -r requirements.txt`
-3. Start: `uvicorn main:app --host 0.0.0.0 --port $PORT`
-4. Environment variables:
-   - `GOOGLE_AI_API_KEY` — Google AI Studio API key
-   - `CORS_ORIGINS` — your Netlify URL
-
-> Ensure `model_training/output/model.pkl` and `data/Bermuda/` are accessible to the backend (include in repo or mount as volume).
-
-## Demo Script
-
-1. Open dashboard — Race_1 loads with 2D map and win probabilities
-2. Click a boat on the map — feature breakdown updates
-3. Toggle **Dirty Air** — see red disturbance zones behind leading boats
-4. Press **Play** — watch probabilities shift in real time
-5. Click **Change Race** — switch to Race_2, data reloads
-6. Open chatbot — ask *"Why is GBR losing?"* or *"Who has the most dirty air?"*
-7. Scrub timeline — observe probability changes at key moments
+Link
 
 ## Data
 
