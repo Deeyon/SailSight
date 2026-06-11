@@ -7,11 +7,11 @@ ML-powered analytics, visualization, and chatbot system for SailGP racing data. 
 ## Architecture
 
 ```
-/model_training/     - Independent ML pipeline (Python, Colab-compatible)
+/model_training/
 /app/
-  backend/           - FastAPI inference API
-  frontend/          - React dashboard
-/data/Bermuda/       - SailGP dataset (boats, marks, XMLs, metadata)
+  backend/
+  frontend/
+/data/Bermuda/
 ```
 
 **Two separate systems:** Training produces `model.pkl`. The web app loads it for inference only - no training in the frontend.
@@ -71,7 +71,7 @@ This affects speed prediction, win probability, and is visualized as a red overl
 
 ## Dashboard Features
 
-- **2D Race Map** - boats, trails, course marks (SL1→M1→LG→WG→FL), wind arrow, dirty air overlay
+- **2D Race Map** - boats, trails, course marks, wind arrow, dirty air overlay
 - **Win Probability Chart** - horizontal bar chart per team
 - **Feature Breakdown** - explainability panel with positives/negatives
 - **Chatbot** - floating popup (Google AI Studio + local fallback)
