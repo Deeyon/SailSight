@@ -1,4 +1,4 @@
-# SailGP Race Intelligence Platform
+# SailSight
 
 ML-powered analytics, visualization, and chatbot system for SailGP racing data. Predicts win probability per team, models dirty air effects, explains predictions with feature contributions, and visualizes races in a real-time F1-style dashboard.
 
