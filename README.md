@@ -80,7 +80,7 @@ This affects speed prediction, win probability, and is visualized as a red overl
 
 ## Video Demo
 
-Link
+[SailSight](https://www.youtube.com/watch?v=ompo3EQCcZI)
 
 ## Data
 
